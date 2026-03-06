@@ -1,0 +1,39 @@
+{
+  "name": "claude-codex-bridge",
+  "version": "1.0.0",
+  "description": "Claude Code plugin: delegate code generation tasks to OpenAI Codex via a structured MCP server.",
+  "main": "dist/tools.js",
+  "bin": {
+    "claude-codex-bridge": "dist/tools.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "start": "node dist/tools.js",
+    "dev": "ts-node src/tools.ts",
+    "lint": "eslint src/**/*.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "claude-code",
+    "mcp",
+    "openai",
+    "codex",
+    "plugin",
+    "code-generation"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.0"
+  },
+  "files": [
+    "dist",
+    "config",
+    "manifest.json",
+    "README.md"
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "name": "claude-codex-bridge",
+  "version": "1.0.0",
+  "display_name": "Claude Codex Bridge",
+  "description": "Enables Claude to delegate code generation tasks to OpenAI Codex via a structured delegation workflow.",
+  "author": "Claude Codex Bridge Contributors",
+  "license": "MIT",
+  "plugin_type": "mcp_server",
+  "entry_point": "dist/tools.js",
+  "tools": [
+    {
+      "name": "codex_generate",
+      "description": "Generate code using OpenAI Codex based on a structured task specification and retrieved repository context. Claude should call this after building a task spec and selecting context files.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "task_spec": {
+            "type": "object",
+            "description": "Structured task specification describing the goal, target file, language, requirements, and constraints.",
+            "properties": {
+              "goal": { "type": "string" },
+              "target_file": { "type": "string" },
+              "language": { "type": "string" },
+              "requirements": { "type": "array", "items": { "type": "string" } },
+              "constraints": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["goal", "target_file", "language", "requirements"]
+          },
+          "context_files": {
+            "type": "array",
+            "description": "Array of relevant file paths and snippets retrieved from the repository index.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": { "type": "string" },
+                "snippet": { "type": "string" }
+              },
+              "required": ["file", "snippet"]
+            }
+          },
+          "target_file": {
+            "type": "string",
+            "description": "The repository file that Codex should generate or modify."
+          }
+        },
+        "required": ["task_spec", "context_files", "target_file"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "generated_code": { "type": "string" },
+          "notes": { "type": "string" },
+          "patch": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "apply_patch",
+      "description": "Safely validate and apply a structured code patch to a repository file. Requires patch validation to pass before writing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "patch": {
+            "type": "string",
+            "description": "Structured patch string in the Claude Codex Bridge patch format."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "If true, validate and preview the patch without writing to disk.",
+            "default": false
+          }
+        },
+        "required": ["patch"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "preview": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "get_context",
+      "description": "Retrieve the most relevant repository files and code snippets for a given task description. Uses the repository index to rank files by relevance.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "task_description": {
+            "type": "string",
+            "description": "Natural language description of the task to find context for."
+          },
+          "target_file": {
+            "type": "string",
+            "description": "Optional predicted target file to anchor context selection."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of context files to return. Defaults to config value.",
+            "default": 3
+          }
+        },
+        "required": ["task_description"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "context_files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": { "type": "string" },
+                "summary": { "type": "string" },
+                "snippet": { "type": "string" },
+                "relevance_score": { "type": "number" }
+              }
+            }
+          },
+          "target_file_prediction": { "type": "string" }
+        }
+      }
+    }
+  ],
+  "configuration": {
+    "config_file": "claude-codex.config.json",
+    "env_vars": [
+      {
+        "name": "OPENAI_API_KEY",
+        "description": "OpenAI API key for accessing Codex / GPT-4o models.",
+        "required": true
+      },
+      {
+        "name": "CODEX_REPO_ROOT",
+        "description": "Absolute path to the repository root. Defaults to current working directory.",
+        "required": false
+      }
+    ]
+  },
+  "min_claude_code_version": "1.0.0",
+  "keywords": ["codex", "openai", "code-generation", "delegation", "mcp"]
+}

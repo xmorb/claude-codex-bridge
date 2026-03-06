@@ -1,0 +1,25 @@
+{
+  "_comment": "Copy this file to your project root and customise as needed.",
+  "codex_model": "gpt-4o",
+  "review_enabled": true,
+  "auto_apply_patches": false,
+  "context_file_limit": 3,
+  "logging_level": "info",
+  "max_snippet_tokens": 400,
+  "api_max_retries": 3,
+  "api_retry_base_delay_ms": 1000,
+  "restricted_paths": [
+    ".env",
+    ".env.local",
+    ".env.production",
+    "secrets",
+    "private_key"
+  ],
+  "index_ignore_patterns": [
+    "node_modules",
+    ".git",
+    "dist",
+    "build",
+    "coverage"
+  ]
+}
